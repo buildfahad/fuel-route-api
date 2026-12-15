@@ -3,19 +3,19 @@ from .constants import US_STATES
 
 
 def parse_city_state(location: str) ->tuple[str, str]:
-    format_msg = "Usage: 'CITY, ST' e.g. 'DALLAS, TX'"
+    
     try:
         city, state = location.rsplit(",", 1)
     except ValueError: 
-        raise serializers.ValidationError(format_msg)
+        raise serializers.ValidationError('Missing comma. Use "City, ST", e.g. "Dallas, TX".')
 
     city = city.strip().upper()
     state = state.strip().upper()
     if state not in US_STATES:
-        raise serializers.ValidationError(format_msg)
+        raise serializers.ValidationError('Unknown state code "XX". Use a 2-letter US code, e.g. "TX".')
 
     if not city:
-        raise serializers.ValidationError(format_msg)
+        raise serializers.ValidationError('City is missing. Use "City, ST", e.g. "Dallas, TX".')
 
     return (city, state)
 
