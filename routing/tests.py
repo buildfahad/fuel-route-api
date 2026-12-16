@@ -52,3 +52,25 @@ class ParseCityStateTests(SimpleTestCase):
         with self.assertRaises(ValidationError) as ctx:
             parse_city_state(", TX")
         self.assertIn("City is missing", str(ctx.exception))
+
+
+
+
+class RouteEndpointTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_valid_input_returns_200(self):
+        response = self.client.post("/api/route/", {"start": "Chicago, IL", "finish": "Dallas, TX"}, format="json")
+        self.assertEqual(response.status_code, 200)
+
+    def test_empty_body_returns_400(self):
+        response = self.client.post("/api/route/", {}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("start", response.json())
+        self.assertIn("finish", response.json())
+
+    def test_same_start_finish_returns_400(self):
+        response = self.client.post("/api/route/", {"start": "Chicago, IL", "finish": "Chicago, IL"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("non_field_errors", response.json())
